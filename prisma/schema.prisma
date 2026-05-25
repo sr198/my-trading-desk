@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SetupType {
+  ONE_A
+  ONE_B
+  ONE_C
+  TWO
+  THREE
+  FOUR
+  FIVE_A
+  FIVE_B
+}
+
+enum ReviewType {
+  WEEKLY
+  MONTHLY
+}
+
+enum DayStance {
+  ACTIVE
+  REDUCED
+  SIT_OUT
+}
+
+enum PositionStatus {
+  OPEN
+  CLOSED
+}
+
+enum TransactionType {
+  BUY
+  SELL
+}
+
+enum PinnedItemCategory {
+  PRINCIPLE
+  REMINDER
+}
+
+model AccountSettings {
+  id           String   @id @default(cuid())
+  accountValue Decimal  @db.Decimal(14, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Position {
+  id            String         @id @default(cuid())
+  ticker        String
+  setupType     SetupType
+  initialEntry  Decimal        @db.Decimal(14, 4)
+  initialStop   Decimal        @db.Decimal(14, 4)
+  currentStop   Decimal?       @db.Decimal(14, 4)
+  status        PositionStatus @default(OPEN)
+  openedAt      DateTime
+  closedAt      DateTime?
+  setupGrade    String?
+  ruleBreak     Boolean        @default(false)
+  ruleBreakNote String?
+  notes         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  transactions Transaction[]
+}
+
+model Transaction {
+  id         String          @id @default(cuid())
+  positionId String
+  position   Position        @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  type       TransactionType
+  date       DateTime
+  price      Decimal         @db.Decimal(14, 4)
+  shares     Int
+  pnlDollars Decimal?        @db.Decimal(14, 2)
+  rMultiple  Decimal?        @db.Decimal(8, 3)
+  notes      String?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+}
+
+model PassedSetup {
+  id        String    @id @default(cuid())
+  ticker    String
+  setupType SetupType
+  date      DateTime
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model MarketState {
+  id        String   @id @default(cuid())
+  regime    String
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PinnedItem {
+  id        String             @id @default(cuid())
+  category  PinnedItemCategory
+  text      String
+  sortOrder Int                @default(0)
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+}
+
+model WeekEntry {
+  id        String   @id @default(cuid())
+  weekStart DateTime @unique
+  content   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DayEntry {
+  id         String    @id @default(cuid())
+  date       DateTime  @unique
+  stance     DayStance @default(ACTIVE)
+  stanceNote String?
+  preMarket  String?
+  postMarket String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Review {
+  id                String     @id @default(cuid())
+  type              ReviewType
+  periodStart       DateTime
+  periodEnd         DateTime
+  calculatedMetrics Json       @default("{}")
+  shortAnswers      Json       @default("{}")
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+}

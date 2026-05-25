@@ -1,0 +1,1 @@
+export const DEFAULT_ACCOUNT_VALUE = 100000;

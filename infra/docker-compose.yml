@@ -1,0 +1,23 @@
+name: my-trading-desk
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: my-trading-desk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trading_desk
+      POSTGRES_USER: trading_desk
+      POSTGRES_PASSWORD: trading_desk
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trading_desk -d trading_desk"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:
